@@ -196,14 +196,29 @@ class Admin(QMainWindow):
         enter_b_action.triggered.connect(self.vyapari_list_function)
         add_b_action = QAction('&Add Beneficiary',self)
         add_b_action.triggered.connect(self.add_vyapari_function)
-        lot_action = QAction('&Lot',self)
+        lot_menu = QMenu("&Lot",self)
+        lot_action = QAction("&Add Lot",self)
         lot_action.triggered.connect(self.add_lot_function)
+        search_lot = QAction('&Search Lot',self)
+        search_lot.triggered.connect(self.search_lot_function)
+        update_lot = QAction('&Update Lot',self)
+        update_lot.triggered.connect(self.add_lot_function)
+        remove_lot = QAction('&Remove Lot',self)
+        remove_lot.triggered.connect(self.delete_lot_function)
+
+        lot_menu.addAction(lot_action)
+        lot_menu.addSeparator()
+        lot_menu.addAction(search_lot)
+        lot_menu.addSeparator()
+        lot_menu.addAction(update_lot)
+        lot_menu.addSeparator()
+        lot_menu.addAction(remove_lot)
 
         vyapari_menu.addAction(enter_b_action)
         vyapari_menu.addSeparator()
         vyapari_menu.addAction(add_b_action)
         vyapari_menu.addSeparator()
-        vyapari_menu.addAction(lot_action)
+        vyapari_menu.addMenu(lot_menu)
 
         enter_k_action = QAction('&Beneficiary',self)
         enter_k_action.triggered.connect(self.karagir_list_function)
@@ -570,7 +585,135 @@ class Admin(QMainWindow):
         self.cat8.setCurrentIndex(0)
 
     def add_lot_function(self):
+        btn = self.sender()
+        btn_text = btn.text()
+        btn_text = btn_text.replace('&','').strip()              #for QAction object text 
+        m = QSqlTableModel()
+        m.setTable('lot')
+        m.select()
+        self.table9.setModel(m)
+        success = False
+        if btn_text == 'Add Lot':
+            self.searchby9_label.hide()
+            self.searchby9.hide()
+            self.t9_label.show()
+            self.t9.show()
+            self.n9_label.show()
+            self.n9.show()
+            self.i9_label.show()
+            self.i9.show()
+            self.cat9_label.show()
+            self.cat9.show()
+            self.w9_label.show()
+            self.w9.show()
+            self.l9_label.show()
+            self.l9.show()
+            self.net9_label.show()
+            self.net9.show()
+            self.m9_label.show()
+            self.m9.show()
+            self.wastage9_label.show()
+            self.wastage9.show()
+            self.h9_label.show()
+            self.h9.show()
+            self.clas9_label.show()
+            self.clas9.show()
+            self.d9_label.show()
+            self.d9.show()
+            self.r9_label.show()
+            self.r9.show()
+            self.s9_label.show()
+            self.s9.show()
+            self.add9.show()
+            self.update9.show()
+            self.reset9.show()
+            self.delete9.hide()
+            self.search9.hide()
+        elif btn_text == 'Update Lot':
+            self.searchby9_label.hide()
+            self.searchby9.hide()
+            self.t9_label.show()
+            self.t9.show()
+            self.n9_label.hide()
+            self.n9.hide()
+            self.i9_label.hide()
+            self.i9.hide()
+            self.cat9_label.hide()
+            self.cat9.hide()
+            self.w9_label.hide()
+            self.w9.hide()
+            self.l9_label.hide()
+            self.l9.hide()
+            self.net9_label.hide()
+            self.net9.hide()
+            self.m9_label.hide()
+            self.m9.hide()
+            self.wastage9_label.hide()
+            self.wastage9.hide()
+            self.h9_label.hide()
+            self.h9.hide()
+            self.clas9_label.show()
+            self.clas9.show()
+            self.d9_label.hide()
+            self.d9.hide()
+            self.r9_label.show()
+            self.r9.show()
+            self.s9_label.show()
+            self.s9.show()
+            self.add9.hide()
+            self.update9.show()
+            self.reset9.show()
+            self.delete9.hide()
+            self.search9.hide()
+            self.t9.setReadOnly(False)
+            self.t9.setPlaceholderText(' First Search For Token number from "Search Lot" in menu')
+        else:
+            pass
         self.stack_.setCurrentWidget(self.frame9)
+        if btn_text == 'UPDATE':
+            token = self.t9.text()
+            if token == '' or not token.isdigit():
+                self.show_warning('Empty Token/Incorrect Pattern')
+                return
+            else:
+                token = int (token)
+                m1=self.table9.model()
+                if m1 is not None:
+                    m1.select()
+                    count = m1.rowCount()
+                    for r in range(count):
+                        check_value = m1.index(r,0).data()
+                        if token == check_value:
+                            success = True
+                            i = m1.index(r,0)
+                            """ a = self.n9.text().strip()
+                            b = self.i9.text().strip()
+                            c = self.cat9.currentText()
+                            d = self.w9.text().strip()
+                            e = self.l9.text().strip()
+                            f = self.net9.text().strip()
+                            g = self.m9.text().strip()
+                            h = self.wastage9.text().strip()
+                            i = self.h9.text().strip()"""
+                            j = self.clas9.currentText()
+                            """k = self.d9.text()"""
+                            l = self.r9.text().strip() 
+                            n = self.s9.currentText()
+                            if self.d.update_lot_table(token,j,l,n) :
+                                self.success_msg('Lot Table')
+                                new_model  = QSqlTableModel()
+                                new_model.setTable('lot')
+                                new_model.select()
+                                self.table9.setModel(new_model)
+                                s_m = self.table9.selectionModel()
+                                s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
+                                self.table9.scrollTo(i)
+                            else:
+                                self.show_warning('Not able to update')  
+                    if not success :
+                        self.show_warning('Token is not in database')
+                else:
+                    self.show_warning('Model not Selected')
 
     def search_vyapari_function(self):
         found=False
@@ -646,22 +789,240 @@ class Admin(QMainWindow):
             return
         a = float(a)
         b = float(b) if b else 0
-        self.net9.setText(str(a+b))
+        self.net9.setText(str(a-b))
 
     def a_lot_function(self):
-        pass
+        data = self.load_config()
+        token_data = data.get('Lot_Token')
+        a = self.n9.text().strip()
+        b = self.i9.text().strip()
+        c = self.cat9.currentText()
+        d = self.w9.text().strip()
+        e = self.l9.text().strip()
+        f = self.net9.text().strip()
+        g = self.m9.text().strip()
+        h = self.wastage9.text().strip()
+        i = self.h9.text().strip()
+        j = self.clas9.currentText()
+        k = self.d9.text()
+        l = self.r9.text().strip()
+        m = self.s9.currentText()
+        check = ( a == '' and 
+                 b == '' and
+                 d == '' and
+                 e == '' and
+                 f == '' and
+                 g == '' and
+                 h == '' and
+                 i == '' and
+                 l == '')
+        if check:
+            self.show_warning('Enter all fields')
+        else:
+            if self.d.insert_into_lot(token_data,a,b,c,d,e,f,g,h,i,j,k,l,m):
+                token_data+=1
+                data['Lot_Token'] = token_data
+                self.write_config(data)
+                self.success_msg('Lot')
+                detail = Detail()
+                model = detail.show_table('lot')
+                model.select()
+                self.table9.setModel(model)
+                self.t9.setText(token_data)
+            else:
+                self.show_warning('Issue during database operation')
 
     def update_lot_function(self):
-        pass
+        self.stack_.setCurrentWidget(self.frame9)
 
     def delete_lot_function(self):
-        pass
+        btn = self.sender()
+        btn_text = btn.text()
+        btn_text = btn_text.replace('&','').strip()
+        success = False
+        m = QSqlTableModel()
+        m.setTable('lot')
+        m.select()
+        self.table9.setModel(m)
+        if btn_text == 'Remove Lot':
+            self.hide_widget()
+            self.t9.show()
+            self.t9_label.show()
+            self.t9.setReadOnly(False)
+            self.delete9.show()
+            self.add9.hide()
+            self.search9.hide()
+            self.update9.hide()
+            self.stack_.setCurrentWidget(self.frame9)
+        elif btn_text == 'DELETE':
+            token = self.t9.text().strip()
+            if token == '' or not token.isdigit():
+                self.show_warning('Empty Token')
+            else:
+                token = int(token)
+                for r in range(m.rowCount()):
+                    check_value = m.index(r,0).data()
+                    if token == check_value:
+                        if self.d.delete_lot_from_table(token):
+                            update_model = QSqlTableModel()
+                            update_model.setTable('lot')
+                            update_model.select()
+                            self.table9.setModel(update_model)
+                            s_m = self.table9.selectionModel()
+                            i = m.index(0,0)
+                            s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
+                            self.table9.scrollTo(i)
+                            success = True
+                        else:
+                            self.show_warning('Not able to delete')
+                            return
+                if not success :
+                    self.show_warning('Token not in Database')
+                else:
+                    self.success_msg('Entry deleted')
+
+
 
     def search_lot_function(self):
-        pass
+        self.stack_.setCurrentWidget(self.frame9)
+        identify = None
+        identify = self.sender()
+        i_text = identify.text()
+        self.t9.setReadOnly(False)
+        m = QSqlTableModel()
+        m.setTable('lot')
+        m.select()
+        self.table9.setModel(m)
+        s_m = self.table9.selectionModel()
+        self.searchby9_label.show()
+        self.searchby9.show()
+        self.add9.hide()
+        self.update9.hide()
+        self.delete9.hide()
+        self.search9.show()
+        self.hide_widget()
+        if i_text == 'SEARCH':
+            count = 0 
+            a = self.t9.text().strip()
+            b = self.n9.text().strip().lower()
+            c = self.d9.date().toString('dd-MM-yyyy')
+            d = self.searchby9.currentText()
+            if d == 'Token':
+                if a == '':
+                    self.show_warning('Empty Token')
+                else:
+                    a = int(a)
+                    for r in range(m.rowCount()):
+                        t = m.index(r,0).data()
+                        if a == t:
+                            i = m.index(r,0)
+                            s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
+                            self.table9.scrollTo(i)
+                            count = 1
+                            return
+                    if count == 0:
+                        self.show_warning('Token not in the Database')
+            elif d == 'Name':
+                if b == '':
+                    self.show_warning('Empty Name')
+                else:
+                    b = b.lower()
+                    for r in range(m.rowCount()):
+                        t = str(m.index(r,1).data())
+                        t = t.lower()
+                        if b in t:
+                            i = m.index(r,0)
+                            s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
+                            self.table9.scrollTo(i)
+                            count = 1
+                            return
+                    if count == 0:
+                        self.show_warning('Name not in Database')
+            elif d == 'Date':
+                #expression = "substr(date,7,4)|| '-' ||substr(date,4,2)|| '-' ||substr(date,1,2)"
+                for r in range(m.rowCount()):
+                    t = m.index(r,11).data()
+                    if c == t:
+                        i = m.index(r,0)
+                        s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
+                        self.table9.scrollTo(i)
+                        count = 1
+                if count == 0:
+                    self.show_warning('Date not in Database')
+
 
     def reset_lot_function(self):
-        pass
+        btn_ = self.sender()
+        btn_text = btn_.text()
+        self.n9.clear()
+        self.i9.clear()
+        self.cat9.setCurrentIndex(0)
+        self.w9.clear()
+        self.l9.clear()
+        self.net9.clear()
+        self.m9.clear()
+        self.wastage9.clear()
+        self.h9.clear()
+        self.clas9.setCurrentIndex(0)
+        self.d9.setDate(self.temp_date)
+        self.r9.clear()
+        self.s9.setCurrentIndex(0)
+        self.searchby9.setCurrentIndex(0)
+        self.table9.clearSelection()
+
+    def show_searchby_function(self):
+        a = self.searchby9.currentText()
+        if a == 'Token':
+            self.t9_label.show()
+            self.t9.show()
+            self.d9_label.hide()
+            self.d9.hide()
+            self.n9_label.hide()
+            self.n9.hide()
+        elif a == 'Name':
+            self.n9_label.show()
+            self.n9.show()
+            self.t9_label.hide()
+            self.t9.hide()
+            self.d9_label.hide()
+            self.d9.hide()
+        elif a == 'Date':
+            self.d9_label.show()
+            self.d9.show()
+            self.t9_label.hide()
+            self.t9.hide()
+            self.n9_label.hide()
+            self.n9.hide()
+
+    def hide_widget(self):
+        self.t9_label.hide()
+        self.t9.hide()
+        self.n9_label.hide()
+        self.n9.hide()
+        self.i9_label.hide()
+        self.i9.hide()
+        self.cat9_label.hide()
+        self.cat9.hide()
+        self.w9_label.hide()
+        self.w9.hide()
+        self.l9_label.hide()
+        self.l9.hide()
+        self.net9_label.hide()
+        self.net9.hide()
+        self.m9_label.hide()
+        self.m9.hide()
+        self.wastage9_label.hide()
+        self.wastage9.hide()
+        self.h9_label.hide()
+        self.h9.hide()
+        self.clas9_label.hide()
+        self.clas9.hide()
+        self.d9_label.hide()
+        self.d9.hide()
+        self.r9_label.hide()
+        self.r9.hide()
+        self.s9_label.hide()
+        self.s9.hide()
 
     #------------------------------------------Karagir functions---------------------------------------------
 
@@ -998,9 +1359,21 @@ class Admin(QMainWindow):
         final8.addLayout(cat8_l)
         final8.addLayout(btn8_l)
         self.frame8.setLayout(final8)
+        data = self.load_config()
+        token = data.get('Lot_Token')
+        serachby9_l = QHBoxLayout()
+        self.searchby9_label = QLabel('Search by :')
+        self.searchby9 = QComboBox()
+        self.searchby9.addItems(['','Token','Name','Date'])
+        self.searchby9.currentTextChanged.connect(self.show_searchby_function)
+        self.searchby9.currentIndexChanged.connect(self.show_searchby_function)
+        serachby9_l.addWidget(self.searchby9_label,stretch=30)
+        serachby9_l.addWidget(self.searchby9,stretch=70)
+        self.searchby9_label.hide()
+        self.searchby9.hide()
         t9_l = QHBoxLayout()
         self.t9_label = QLabel('Token :')
-        self.t9 = QLineEdit()
+        self.t9 = QLineEdit(str(token))
         self.t9.setReadOnly(True)
         t9_l.addWidget(self.t9_label,stretch=30)
         t9_l.addWidget(self.t9,stretch=70)
@@ -1085,10 +1458,12 @@ class Admin(QMainWindow):
         self.add9.clicked.connect(self.a_lot_function)
         self.search9 = QPushButton('SEARCH')
         self.search9.clicked.connect(self.search_lot_function)
+        self.search9.hide()
         self.delete9 = QPushButton('DELETE')
         self.delete9.clicked.connect(self.delete_lot_function)
+        self.delete9.hide()
         self.update9 = QPushButton('UPDATE')
-        self.update9.clicked.connect(self.update_lot_function)
+        self.update9.clicked.connect(self.add_lot_function)
         self.reset9 = QPushButton('RESET')
         self.reset9.clicked.connect(self.reset_lot_function)
         btn9_l.addWidget(self.add9)
@@ -1099,7 +1474,8 @@ class Admin(QMainWindow):
         self.table9 = QTableView()
         self.table9.horizontalHeader().sectionResizeMode(QHeaderView.Stretch)
         self.table9.setItemDelegate(center_item)
-        final9 = QVBoxLayout() 
+        final9 = QVBoxLayout()
+        final9.addLayout(serachby9_l) 
         final9.addLayout(t9_l)
         final9.addLayout(n9_l)
         final9.addLayout(i9_l)

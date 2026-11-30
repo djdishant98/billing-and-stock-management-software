@@ -395,6 +395,9 @@ class Detail(QMainWindow):
         self.gst_gold = QSqlTableModel()
         self.gst_silver = QSqlTableModel()
         self.vyapari = QSqlTableModel()
+        self.lot = QSqlTableModel()
+        self.karagir = QSqlTableModel()
+        self.dhadi = QSqlTableModel()
         self.buy.setTable('buy')
         a = self.buy.fieldIndex('bill_no')
         self.buy.setSort(a,Qt.DescendingOrder)
@@ -427,6 +430,12 @@ class Detail(QMainWindow):
         self.gst_silver.setSort(j,Qt.DescendingOrder)
         self.vyapari.setTable('vyapari')
         self.vyapari.setSort(0,Qt.DescendingOrder)
+        self.lot.setTable('lot')
+        self.lot.setSort(0,Qt.DescendingOrder)
+        self.karagir.setTable('karagir')
+        self.karagir.setSort(0,Qt.DescendingOrder)
+        self.dhadi.setTable('dhadi')
+        self.dhadi.setSort(0,Qt.DescendingOrder)
         self.stack_ = QStackedWidget()
         layout = QVBoxLayout()
         layout.addWidget(self.table)
@@ -470,6 +479,15 @@ class Detail(QMainWindow):
         elif table_name == 'vyapari':
             self.vyapari.select()
             return self.vyapari
+        elif table_name == 'lot':
+            self.lot.select()
+            return self.lot
+        elif table_name == 'karagir':
+            self.karagir.select()
+            return self.karagir
+        elif table_name == 'dhadi':
+            self.dhadi.select()
+            return self.dhadi
         else:
             return
 

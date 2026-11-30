@@ -32,6 +32,8 @@ class Db_Manager:
             #cls._instance.delete_table('buy_silver_detail')
             #cls._instance.delete_table('gst_gold')
             #cls._instance.delete_table('gst_silver')
+            #cls._instance.delete_table('lot')
+            #cls._instance.delete_table('dhadi')
         return cls._instance
 
     def _init_db(self):
@@ -192,11 +194,11 @@ class Db_Manager:
                                 item TEXT,
                                 category TEXT,
                                 weight NUMERIC(10,2),
-                                less NUMERIC(3,2),
-                                net NUMERIC(3,2),
-                                melting NUMERIC(3,2),
-                                wastage Numeric(3,2),
-                                hisab Numeric(3,2),
+                                less NUMERIC(10,2),
+                                net NUMERIC(10,2),
+                                melting NUMERIC(10,2),
+                                wastage Numeric(10,2),
+                                hisab Numeric(10,2),
                                 classification TEXT,
                                 date TEXT,
                                 remark TEXT,
@@ -206,6 +208,8 @@ class Db_Manager:
                                 name TEXT,
                                 item TEXT,
                                 weight NUMERIC(10,2),
+                                less NUMERIC(10,2),
+                                net NUMERIC(10,2),
                                 category TEXT,
                                 melting NUMERIC(10,2),
                                 classification TEXT,
@@ -683,6 +687,93 @@ class Db_Manager:
             print("Vyapari added as beneficiary")
         else:
             print("Unsuccessful vyapari operation")
+
+#----------------------------------insertion into lot----------------------------------------------------
+
+    def insert_into_lot(self,token,a,b,c,d,e,f,g,h,i,j,k,l,m):
+        query = QSqlQuery()
+        data = """INSERT INTO lot(token,name,item,category,weight,less,net,melting,wastage,hisab,classification,date,remark,status)
+                  VALUES
+                  (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"""
+        if not query.prepare(data):
+            print(query.lastError().text())
+        a = a if a else '-'
+        b = b if b else 'mix'
+        d = float(d) if d else 0.0
+        e = float(e) if e else 0.0
+        f = float(f) if f else 0.0
+        g = float(g) if g else 0.0
+        h = float(h) if h else 0.0
+        i = float(i) if i else g+h
+        l = l if l else '-'
+        m = m if m else '-'
+        query.addBindValue(token)
+        query.addBindValue(a)
+        query.addBindValue(b)
+        query.addBindValue(c)
+        query.addBindValue(d)
+        query.addBindValue(e)
+        query.addBindValue(f)
+        query.addBindValue(g)
+        query.addBindValue(h)
+        query.addBindValue(i)
+        query.addBindValue(j)
+        query.addBindValue(k)
+        query.addBindValue(l)
+        query.addBindValue(m)
+        if query.exec_():
+            print('Successfully inserted lot')
+            return True
+        else:
+            print(query.lastError().text())
+            return False
+
+#------------------------------------Update in lot Table----------------------------------------------
+
+    def update_lot_table(self,token,classification,remark,status):
+        query = QSqlQuery()
+        data  = """UPDATE lot
+                    SET classification = ?,
+                    remark = ?,
+                    status = ?
+                    WHERE token = ?"""
+        if not query.prepare(data):
+            print(query.lastError().text())
+            return False
+        query.addBindValue(classification)
+        query.addBindValue(remark)
+        query.addBindValue(status)
+        query.addBindValue(token)
+        if query.exec_():
+            print(f"{token} is updated")
+            return True
+        else:
+            print(f"{token} is not updated")
+            return False
+
+#_--------------------------------delete from lot table-----------------------------------------------
+
+    def delete_lot_from_table(self,token):
+        query = QSqlQuery()
+        data = """DELETE FROM lot WHERE token = ?"""
+        if not query.prepare(data):
+            print(query.lastError().text())
+            return False
+        query.addBindValue(token)
+        if query.exec_():
+            print(f'Successfully deleted token {token}')
+            return True
+        else:
+            print(query.lastError().text())
+            return False
+
+#--------------------------------insert into karagir-------------------------------------------
+
+    def insert_into_karagir(self):
+        pass
+
+    def insert_into_dhadi(self):
+        pass
     
 #--------------------------------DISPLAYING TABLES----------------------------------------------
 
@@ -727,14 +818,18 @@ class Db_Manager:
         print(divider + "\n")
 
     def delete_table(self,table_name):
-        data = f'DELETE FROM {table_name}'
+        data = f'DROP TABLE IF EXISTS {table_name}'
         data1 = f"DELETE FROM sqlite_sequence WHERE name ='{table_name}'" 
         query = QSqlQuery()
         if not query.exec_(data):
             print(f"Unable to perform delete on {table_name}")
+        else:
+            print(f"delete performed on {table_name}")
         query.clear()
         if not query.exec_(data1):
             print(f"Unsuccessful deletetion for {table_name}")
+        else:
+            print(f"{table_name} is deleted from schema")
 
 
-d = Db_Manager()
+#d = Db_Manager()
