@@ -213,7 +213,7 @@ class Db_Manager:
                                 category TEXT,
                                 melting NUMERIC(10,2),
                                 classification TEXT,
-                                entry_weight NUMERIC(10,2),
+                                dhadi_weight NUMERIC(10,2),
                                 issue_date TEXT,
                                 entry_date TEXT,
                                 status TEXT,
