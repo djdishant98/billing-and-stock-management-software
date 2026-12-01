@@ -1027,10 +1027,69 @@ class Admin(QMainWindow):
     #------------------------------------------Karagir functions---------------------------------------------
 
     def karagir_list_function(self):
-        pass
+        self.stack_.setCurrentWidget(self.frame12)
+
+    def search_karagir_function(self):
+        model = self.table12.model()
+        success = False
+        if model is None:
+            self.show_warning('Table is empty')
+        else:
+            a = self.n12.text().strip()
+            if a == '' :
+                self.show_warning('Enter Name')
+                return
+            else:
+                a = a.lower()
+                for r in range(model.rowCount()):
+                    check = str(model.index(r,1).data()).lower()
+                    if a in check or a == check:
+                        i = model.index(r,1)
+                        s_m = self.table12.selectionModel()
+                        s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
+                        self.table12.scrollTo(i)
+                        success = True
+                if not success:
+                    self.show_warning('No such name in list')
+
+
+    def reset_karagir_table_function(self):
+        self.n12.clear()
+        self.table9.clearSelection()
+        self.table12.scrollToTop()
+
 
     def add_karagir_function(self):
+        w = self.sender()
+        text = w.text()
+        m = QSqlTableModel()
+        m.setTable('karagir')
+        m.setSort(0,Qt.DescendingOrder)
+        if text == 'ADD':
+            a = self.f10.text().strip()
+            b = self.n10.text().strip()
+            c = self.a10.text().strip()
+            d = self.c10.text().strip()
+            e = self.g10.text().strip()
+            f = self.bank10.text().strip()
+            g = self.branch10.text().strip()
+            h = self.ifsc10.text().strip()
+            i = self.ac10.text().strip()
+            if i =='':
+                i = '0'
+            if d == '':
+                d = '0'
+            j = self.cat10.currentText()
+            if self.d.insert_into_karagir(a,b,c,d,e,f,g,h,i,j):
+                self.success_msg('Karagir')
+            else:
+                self.show_warning('Not added Karagir')
+        m.select()
+        self.table10.setModel(m)
         self.stack_.setCurrentWidget(self.frame10)
+
+    def reset_karagir_function(self):
+        pass
 
     def add_dhadi_function(self):
         self.stack_.setCurrentWidget(self.frame11)
@@ -1550,7 +1609,9 @@ class Admin(QMainWindow):
         cat10_l.addWidget(self.cat10,stretch=70)
         btn10_l = QHBoxLayout()
         self.add10 = QPushButton('ADD')
+        self.add10.clicked.connect(self.add_karagir_function)
         self.reset10 = QPushButton('RESET')
+        self.reset10.clicked.connect(self.reset_karagir_function)
         btn10_l.addWidget(self.add10)
         btn10_l.addWidget(self.reset9)
         l_1 = QVBoxLayout()
@@ -1676,6 +1737,31 @@ class Admin(QMainWindow):
         l_2.addLayout(btn11_l)
         l_2.addWidget(self.table11)
         self.frame11.setLayout(l_2)
+        n12_l = QHBoxLayout()
+        self.n12_label = QLabel('Name :')
+        self.n12 = QLineEdit()
+        n12_l.addWidget(self.n12_label,stretch=30)
+        n12_l.addWidget(self.n12,stretch=70)
+        btn12_l = QHBoxLayout()
+        self.search12 = QPushButton('SEARCH')
+        self.search12.clicked.connect(self.search_karagir_function)
+        self.reset12 = QPushButton('RESET')
+        self.reset12.clicked.connect(self.reset_karagir_table_function)
+        btn12_l.addWidget(self.search12)
+        btn12_l.addWidget(self.reset12)
+        self.table12 = QTableView()
+        self.table12.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table12.setItemDelegate(center_item)
+        mm = QSqlTableModel()
+        mm.setTable('Karagir')
+        mm.setSort(0,Qt.DescendingOrder)
+        mm.select()
+        self.table12.setModel(mm)
+        l_3 = QVBoxLayout()
+        l_3.addLayout(n12_l)
+        l_3.addLayout(btn12_l)
+        l_3.addWidget(self.table12)
+        self.frame12.setLayout(l_3)
         self.stack_.addWidget(self.frame1)
         self.stack_.addWidget(self.frame2)
         self.stack_.addWidget(self.frame3)
@@ -1686,6 +1772,7 @@ class Admin(QMainWindow):
         self.stack_.addWidget(self.frame9)
         self.stack_.addWidget(self.frame10)
         self.stack_.addWidget(self.frame11)
+        self.stack_.addWidget(self.frame12)
         main_layout.addWidget(self.stack_)
         container_widget.setLayout(main_layout)
         self.setCentralWidget(container_widget)

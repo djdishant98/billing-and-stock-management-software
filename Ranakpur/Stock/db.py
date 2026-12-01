@@ -34,6 +34,8 @@ class Db_Manager:
             #cls._instance.delete_table('gst_silver')
             #cls._instance.delete_table('lot')
             #cls._instance.delete_table('dhadi')
+            #cls._instance.delete_table('karagir')
+            #cls._instance.delete_table('dhadi')
         return cls._instance
 
     def _init_db(self):
@@ -769,8 +771,41 @@ class Db_Manager:
 
 #--------------------------------insert into karagir-------------------------------------------
 
-    def insert_into_karagir(self):
-        pass
+    def insert_into_karagir(self,a,b,c,d,e,f,g,h,i,j):
+        query = QSqlQuery()
+        data = """INSERT INTO karagir(firm,name,address,contact,gst,bname,branch,ifsc,account,category)
+                VALUES
+                (?,?,?,?,?,?,?,?,?,?)"""
+        if not query.prepare(data):
+            print(query.lastError().text())
+            return False
+        a = a if a else '-'
+        b = b if b else '-'
+        c = c if c else '-'
+        d = d if int(d) else '0'
+        d =int(d)
+        e = e if e else '-'
+        f = f if f else '-'
+        g = g if g else '-'
+        h = h if h else '-'
+        i = i if int(i) else '0'
+        i =int(i)
+        query.addBindValue(a)
+        query.addBindValue(b)
+        query.addBindValue(c)
+        query.addBindValue(d)
+        query.addBindValue(e)
+        query.addBindValue(f)
+        query.addBindValue(g)
+        query.addBindValue(h)
+        query.addBindValue(i)
+        query.addBindValue(j)
+        if query.exec_():
+            print('Karagir inserted in table')
+            return True
+        else:
+            print(query.lastError().text())
+            return False
 
     def insert_into_dhadi(self):
         pass
