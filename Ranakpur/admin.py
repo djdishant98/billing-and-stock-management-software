@@ -1089,7 +1089,17 @@ class Admin(QMainWindow):
         self.stack_.setCurrentWidget(self.frame10)
 
     def reset_karagir_function(self):
-        pass
+        self.f10.clear()
+        self.n10.clear()
+        self.c10.clear()
+        self.cat10.setCurrentIndex(0)
+        self.bank10.clear()
+        self.branch10.clear()
+        self.ifsc10.clear()
+        self.g10.clear()
+        self.a10.clear()
+        self.ac10.clear()
+        self.table10.clearSelection()
 
     def add_dhadi_function(self):
         self.stack_.setCurrentWidget(self.frame11)
