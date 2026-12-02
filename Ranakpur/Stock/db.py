@@ -807,9 +807,37 @@ class Db_Manager:
             print(query.lastError().text())
             return False
 
-    def insert_into_dhadi(self):
-        pass
-    
+    def insert_into_dhadi(self,a,b,c,d,e,f,g,h,i,k,m,n):
+        query = QSqlQuery()
+        data = """INSERT INTO dhadi(token,name,item,weight,less,net,category,melting,classification,dhadi_weight,issue_date,entry_date,status,remark)
+                  VALUES
+                  (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"""
+        if not query.prepare(data):
+            print(query.lastError().text())
+            return False
+        l = '-'
+        j = '-'
+        query.addBindValue(a)
+        query.addBindValue(b)
+        query.addBindValue(c)
+        query.addBindValue(d)
+        query.addBindValue(e)
+        query.addBindValue(f)
+        query.addBindValue(g)
+        query.addBindValue(h)
+        query.addBindValue(i)
+        query.addBindValue(j)
+        query.addBindValue(k)
+        query.addBindValue(l)
+        query.addBindValue(m)
+        query.addBindValue(n)
+        if not query.exec_():
+            print(query.lastError().text())
+            return False
+        else:
+            print('Dhadi added successfully')
+            return True
+
 #--------------------------------DISPLAYING TABLES----------------------------------------------
 
     def select_table(self,table_name):
