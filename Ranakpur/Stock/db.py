@@ -838,6 +838,25 @@ class Db_Manager:
             print('Dhadi added successfully')
             return True
 
+#-------------------------------Delete from table dhadi---------------------------------------------
+
+    def delete_dhadi(self,val,index):
+        query = QSqlQuery()
+        if index == 0:
+            data ="""DELETE FROM dhadi WHERE token = ?"""
+        else:
+            data = """DELETE FROM dhadi WHERE LOWER(name) = ?"""
+        if not query.prepare(data):
+            print(query.lastError().text())
+            return False
+        query.addBindValue(val)
+        if not query.exec_():
+            print(query.lastError().text())
+            return False
+        else:
+            print(f'{val} deleted successfully from dhadi')
+            return True
+
 #--------------------------------DISPLAYING TABLES----------------------------------------------
 
     def select_table(self,table_name):

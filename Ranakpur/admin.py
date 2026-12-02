@@ -1132,7 +1132,7 @@ class Admin(QMainWindow):
         b = self.n11.text().strip()
         c = self.i11.text().strip()
         d = self.w11.text().strip()
-        e = self.l11.text().strip()
+        #e = self.l11.text().strip()                #disable while giving dhadi to karagir
         f = self.net11.text().strip()
         g = self.cat11.currentText()
         h = self.m11.text().strip()
@@ -1147,10 +1147,8 @@ class Admin(QMainWindow):
                          b == '' and
                          c == '' and
                          d == '' and
-                         e == '' and
                          f == '' and
                          h == '' and
-                         m == '' and
                          n == '')
             if condition :
                 self.show_warning('Empty Fields')
@@ -1166,18 +1164,13 @@ class Admin(QMainWindow):
                     data['Dhadi_Token'] = a
                     self.write_config(data)
                     self.success_msg('Dhadi')
+                    self.add_dhadi_function()
                 else:
                     self.show_warning("Problem in adding Dhadi")
-        elif btn_txt == 'DELETE':
-            pass
-        elif btn_txt == 'RESET':
-            pass
-        elif btn_txt == 'SEARCH':
-            pass
-        else:
-            pass
 
     def s_dhadi_function(self):
+        btn = self.sender()
+        btn_txt = btn.text()
         a = self.t11.text().strip()
         b = self.n11.text().strip()
         success = False
@@ -1189,10 +1182,21 @@ class Admin(QMainWindow):
                     check = m.index(r,0).data()
                     a = int(a)
                     if check == a:
-                        i = m.index(r,0)
-                        s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
-                        self.table11.scrollTo(i)
-                        success =True
+                        if btn_txt == 'SEARCH':
+                            i = m.index(r,0)
+                            s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
+                            self.table11.scrollTo(i)
+                            success =True
+                        elif btn_txt == 'DELETE':
+                            if self.d.delete_dhadi(a,0):
+                                self.success_msg('Deleted Successfully')
+                                success = True
+                            else:
+                                self.show_warning('Not able to delete')
+                        else:
+                            pass
+                    m.select()
+                    self.table11.setModel(m)
                 if not success:
                     self.show_warning('Token not in database')
             else :
@@ -1200,14 +1204,25 @@ class Admin(QMainWindow):
                     check = str(m.index(r,1).data()).lower()
                     b = b.lower()
                     if b in check or b == check:
-                        i = m.index(r,1)
-                        s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
-                        self.table11.scrollTo(i)
-                        success =True
+                        if btn_txt == 'SEARCH':
+                            i = m.index(r,1)
+                            s_m.select(i,QItemSelectionModel.Select | QItemSelectionModel.Rows)
+                            self.table11.scrollTo(i)
+                            success =True
+                        elif btn_txt == 'DELETE':
+                            if self.d.delete_dhadi(b,1):
+                                success = True
+                                self.success_msg('Deleted successfully')
+                            else:
+                                self.show_warning('Not able to delete')
+                        else:
+                            pass
+                    m.select()
+                    self.table11.setModel(m)    
                 if not success:
                     self.show_warning('Name not in database')
         else:
-            self.show_warning('Nod model selected')
+            self.show_warning('No model selected')
 
 
     def r_dhadi_function(self):
@@ -1216,22 +1231,22 @@ class Admin(QMainWindow):
         self.w11.clear()
         self.l11.clear()
         self.net11.clear()
-        self.cat11.setCurrentIndex()
+        self.cat11.setCurrentIndex(0)
         self.m11.clear()
-        self.cla11.setCurrentIndex()
+        self.cla11.setCurrentIndex(0)
         self.dh11.clear()
         self.i_d11.setDate(self.temp_date)
         self.e_d11.setDate(self.temp_date)
-        self.s11.setCurrentIndex()
+        self.s11.setCurrentIndex(0)
         self.r11.clear()
-
-    def d_dhadi_function(self):
-        pass
     
     def status_function(self):
-        pass
+        self.stack_.setCurrentWidget(self.frame12)
 
     def update_status_function(self):
+        self.stack_.setCurrentWidget(self.frame12)
+
+    def update_karagir_function(self):
         pass
 
     def close_win(self):
@@ -1810,7 +1825,9 @@ class Admin(QMainWindow):
         l11_l = QHBoxLayout()
         self.l11_label = QLabel('Less :')
         self.l11 = QLineEdit()
-        self.l11.editingFinished.connect(self.dhadi_weight_function)
+        #self.l11.editingFinished.connect(self.dhadi_weight_function)
+        self.l11.setPlaceholderText('While receiving the weight from karagir e.g kala mani,stone weight - to be subtracted from dhadi weight')
+        self.l11.setEnabled(False)
         l11_l.addWidget(self.l11_label,stretch=30)
         l11_l.addWidget(self.l11,stretch=70)
         net11_l = QHBoxLayout()
@@ -1852,7 +1869,7 @@ class Admin(QMainWindow):
         self.add11 = QPushButton('ADD')
         self.add11.clicked.connect(self.a_dhadi_function)
         self.delete11 = QPushButton('DELETE')
-        self.delete11.clicked.connect(self.d_dhadi_function)
+        self.delete11.clicked.connect(self.s_dhadi_function)
         self.reset11 = QPushButton('RESET')
         self.reset11.clicked.connect(self.r_dhadi_function)
         self.search11 = QPushButton('SEARCH')
@@ -1887,15 +1904,18 @@ class Admin(QMainWindow):
         btn12_l = QHBoxLayout()
         self.search12 = QPushButton('SEARCH')
         self.search12.clicked.connect(self.search_karagir_function)
+        self.update12 = QPushButton('UPDATE')
+        self.update12.clicked.connect(self.update_karagir_function)
         self.reset12 = QPushButton('RESET')
         self.reset12.clicked.connect(self.reset_karagir_table_function)
         btn12_l.addWidget(self.search12)
+        btn12_l.addWidget(self.update12)
         btn12_l.addWidget(self.reset12)
         self.table12 = QTableView()
         self.table12.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table12.setItemDelegate(center_item)
         mm = QSqlTableModel()
-        mm.setTable('Karagir')
+        mm.setTable('dhadi')
         mm.setSort(0,Qt.DescendingOrder)
         mm.select()
         self.table12.setModel(mm)
