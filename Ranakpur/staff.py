@@ -1063,7 +1063,7 @@ class Sell(QWidget):
         header.addWidget(self.gold,alignment=Qt.AlignmentFlag.AlignRight)
         header.addWidget(self.silver,alignment=Qt.AlignmentFlag.AlignRight)
         header_widget.setLayout(header)
-        header_widget.setContentsMargins(20,20,20,20)
+        #header_widget.setContentsMargins(20,20,20,20)
 
         #----------------Customer details layout--------------------
 
@@ -1085,7 +1085,7 @@ class Sell(QWidget):
         details_layout.addLayout(contact_layout)
         details_layout.addLayout(date_layout)
         details_widget.setLayout(details_layout)
-        details_widget.setContentsMargins(30,20,30,20)
+        #details_widget.setContentsMargins(30,20,30,20)
 
         #-----------------Product information layout------------------
 
@@ -1103,7 +1103,7 @@ class Sell(QWidget):
         product_layout.addLayout(product_quantity_layout)
         product_layout.addLayout(product_weight_layout)
         product_widget.setLayout(product_layout)
-        product_widget.setContentsMargins(30,20,30,20)
+        #product_widget.setContentsMargins(30,20,30,20)
 
         #------------------Billing Layout--------------------------
 
@@ -1117,7 +1117,7 @@ class Sell(QWidget):
         billing_layout.addLayout(amount_layout)
         billing_layout.addLayout(mode_layout)
         billing_widget.setLayout(billing_layout)
-        billing_widget.setContentsMargins(30,20,30,20)
+        #billing_widget.setContentsMargins(30,20,30,20)
 
         #------------------button layout-----------------------
 
