@@ -216,6 +216,8 @@ class Db_Manager:
                                 melting NUMERIC(10,2),
                                 classification TEXT,
                                 dhadi_weight NUMERIC(10,2),
+                                dhadi_less NUMERIC(10,2),
+                                dhadi_net NUMERIC(10,2),
                                 issue_date TEXT,
                                 entry_date TEXT,
                                 status TEXT,
@@ -809,14 +811,16 @@ class Db_Manager:
 
     def insert_into_dhadi(self,a,b,c,d,e,f,g,h,i,k,m,n):
         query = QSqlQuery()
-        data = """INSERT INTO dhadi(token,name,item,weight,less,net,category,melting,classification,dhadi_weight,issue_date,entry_date,status,remark)
+        data = """INSERT INTO dhadi(token,name,item,weight,less,net,category,melting,classification,dhadi_weight,dhadi_less,dhadi_net,issue_date,entry_date,status,remark)
                   VALUES
-                  (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"""
+                  (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"""
         if not query.prepare(data):
             print(query.lastError().text())
             return False
         l = '-'
         j = '-'
+        j1 = '-'
+        j2 = '-'
         query.addBindValue(a)
         query.addBindValue(b)
         query.addBindValue(c)
@@ -827,6 +831,8 @@ class Db_Manager:
         query.addBindValue(h)
         query.addBindValue(i)
         query.addBindValue(j)
+        query.addBindValue(j1)
+        query.addBindValue(j2)    
         query.addBindValue(k)
         query.addBindValue(l)
         query.addBindValue(m)
@@ -836,6 +842,69 @@ class Db_Manager:
             return False
         else:
             print('Dhadi added successfully')
+            return True
+
+#-----------------------------Update from dhadi table------------------------------------------------
+
+    def update_dhadi_status(self,t,n,a,b,c,d,e,f):
+        query = QSqlQuery()
+        query1 = QSqlQuery()
+        data1 = """SELECT name FROM dhadi WHERE token = ?"""
+        if not query1.prepare(data1):
+            print(query1.lastError().text())
+            return False
+        query1.addBindValue(t)
+        if not query1.exec_():
+            print(query1.lastError().text())
+            return False
+        if query1.next():
+            name = query1.value(0)
+        query1.clear()
+        data1 = """SELECT remark FROM dhadi WHERE token = ?"""
+        if not query1.prepare(data1):
+            print(query1.lastError().text())
+            return False
+        query1.addBindValue(t)
+        if not query1.exec_():
+            print(query1.lastError().text())
+            return False
+        if query1.next():
+            remark = query1.value(0)
+
+        data = """UPDATE dhadi SET 
+                name = ?,
+                dhadi_weight = ?,
+                dhadi_less = ?,
+                dhadi_net = ?,
+                entry_date = ?,
+                status = ?,
+                remark = ?
+                WHERE token = ?"""
+        if not query.prepare(data):
+            print(query.lastError().text())
+            return False
+        a =  float(a) if a else 0.0
+        b =  float(b) if b else 0.0
+        c =  float(c) if c else 0.0
+        if n == '':
+            n = name
+        if f == '':
+            f = remark
+        else:
+            f = f"{remark}\n{f}"
+        query.addBindValue(n)
+        query.addBindValue(a)
+        query.addBindValue(b)
+        query.addBindValue(c)
+        query.addBindValue(d)
+        query.addBindValue(e)
+        query.addBindValue(f)
+        query.addBindValue(t)
+        if not query.exec_():
+            print(query.lastError().text())
+            return False
+        else:
+            print(f'{t} updated successfully in dhadi')
             return True
 
 #-------------------------------Delete from table dhadi---------------------------------------------
