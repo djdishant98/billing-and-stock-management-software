@@ -16,3 +16,9 @@ os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"] = os.path.join(
 
 Also create virtual environment by running "python -m venv .venv
 .\.venv\Scripts\activate" 
+
+
+PyQt5 and PyQt6 is supported in python 3.13 and older versions,so For versions newer than 3.14 please use PySide6 module
+
+just replace import PyQt5 to import PySide6
+use exec() instead of exec_() for QApplication
